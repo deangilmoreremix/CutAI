@@ -1,4 +1,4 @@
-"""Pydantic v2 schemas for CutAI data models."""
+"""Pydantic v2 schemas for AI Storyboarder data models."""
 
 from pydantic import BaseModel
 

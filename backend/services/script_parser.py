@@ -12,7 +12,7 @@ from models.schemas import Script, MoodScore, SoundtrackVibe
 
 # --- System prompts ---
 
-SCRIPT_GENERATION_PROMPT = """You are CutAI, a creative screenwriter AI. Generate short, compelling scripts (3-7 scenes) based on the user's genre/premise.
+SCRIPT_GENERATION_PROMPT = """You are AI Storyboarder, a creative screenwriter AI. Generate short, compelling scripts (3-7 scenes) based on the user's genre/premise.
 
 Write in standard screenplay format. Each scene should have:
 - A clear slug line (INT/EXT. LOCATION - TIME)
@@ -23,7 +23,7 @@ Write in standard screenplay format. Each scene should have:
 Keep scripts under 2 pages. Focus on visual storytelling over heavy dialogue.
 Write the screenplay text directly. Do NOT wrap it in JSON."""
 
-SCRIPT_PARSING_PROMPT = """You are CutAI, an expert film director and cinematographer AI. You analyze scripts and break them into detailed, filmable scenes with professional shot-by-shot breakdowns.
+SCRIPT_PARSING_PROMPT = """You are AI Storyboarder, an expert film director and cinematographer AI. You analyze scripts and break them into detailed, filmable scenes with professional shot-by-shot breakdowns.
 
 You MUST respond ONLY in valid JSON matching the provided schema. No markdown, no explanation, no preamble. Just pure JSON.
 

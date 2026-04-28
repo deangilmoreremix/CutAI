@@ -44,7 +44,7 @@ export default function ExportDropdown({ projectId, projectTitle, genre, sceneCo
       genre ? `Genre: ${genre}` : null,
       sceneCount ? `${sceneCount} scenes` : null,
       '',
-      'Built with CutAI — AI Film Director & Storyboard Engine',
+      'Built with AI Storyboarder — AI Film Director & Storyboard Engine',
     ]
       .filter(Boolean)
       .join('\n')

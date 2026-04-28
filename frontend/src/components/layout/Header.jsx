@@ -1,4 +1,4 @@
-import { Film, ChevronRight } from 'lucide-react'
+import { Sparkles, ChevronRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import useProjectStore from '../../stores/useProjectStore'
 
@@ -11,22 +11,14 @@ export default function Header() {
       {/* Logo */}
       <Link to="/" className="flex items-center gap-2 group">
         <div className="w-7 h-7 rounded bg-gradient-to-br from-accent-500 to-accent-600 flex items-center justify-center shadow-lg shadow-accent-500/20 group-hover:shadow-accent-500/40 transition-shadow">
-          <Film className="w-4 h-4 text-surface-900" strokeWidth={2.5} />
+          <Sparkles className="w-4 h-4 text-surface-900" strokeWidth={2.5} />
         </div>
         <span className="text-sm font-bold tracking-tight text-zinc-100 group-hover:text-accent-400 transition-colors">
-          CutAI
+          AI Storyboarder
         </span>
       </Link>
 
-      {/* Film strip decoration */}
-      <div className="flex items-center gap-1 ml-4 opacity-20">
-        {[...Array(5)].map((_, i) => (
-          <div
-            key={i}
-            className="w-1.5 h-3 rounded-[1px] bg-zinc-500"
-          />
-        ))}
-      </div>
+
 
       {/* Breadcrumb — project name */}
       {projectTitle && (

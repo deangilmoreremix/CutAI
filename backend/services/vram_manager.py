@@ -1,7 +1,7 @@
 """VRAM Manager — cloud-only no-op passthrough.
 
 All torch, ollama, and GPU management code disabled for PSU safety.
-The app runs entirely on cloud APIs (Groq + Replicate).
+The app runs entirely on cloud APIs (Groq + Replicate) for AI Storyboarder.
 """
 
 import gc

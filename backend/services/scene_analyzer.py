@@ -14,7 +14,7 @@ from services.llm_client import chat_with_retry
 # ---------------------------------------------------------------------------
 
 SHOT_ANALYSIS_PROMPT = """\
-You are CutAI, an expert cinematographer. Given a scene description, break it \
+You are AI Storyboarder, an expert cinematographer. Given a scene description, break it \
 down into a professional shot-by-shot plan.
 
 Think like a real director:
@@ -31,7 +31,7 @@ camera_movement must be one of: static, pan-left, pan-right, tilt-up, tilt-down,
 Respond ONLY with valid JSON. No markdown, no explanation."""
 
 MOOD_SCORING_PROMPT = """\
-You are CutAI, an expert film analyst. Given a scene description, score its \
+You are AI Storyboarder, an expert film analyst. Given a scene description, score its \
 mood on four dimensions. Think about the emotional undercurrent of the scene.
 
 Return a JSON object with:
@@ -45,7 +45,7 @@ Return a JSON object with:
 Respond ONLY with valid JSON. No markdown, no explanation."""
 
 SOUNDTRACK_PROMPT = """\
-You are CutAI, an expert film music supervisor. Given a scene description and \
+You are AI Storyboarder, an expert film music supervisor. Given a scene description and \
 its mood profile, suggest a soundtrack vibe that enhances the atmosphere.
 
 Return a JSON object with:
@@ -59,7 +59,7 @@ Return a JSON object with:
 Respond ONLY with valid JSON. No markdown, no explanation."""
 
 SD_PROMPT_SD15 = """\
-You are CutAI, an expert at writing image generation prompts optimized for \
+You are AI Storyboarder, an expert at writing image generation prompts optimized for \
 Stable Diffusion 1.5 (512x512).
 
 Given a list of shot descriptions, rewrite each shot's sd_prompt to be a \
@@ -82,7 +82,7 @@ Order must match the input shot order.
 Respond ONLY with valid JSON. No markdown, no explanation."""
 
 SD_PROMPT_SDXL = """\
-You are CutAI, an expert at writing image generation prompts optimized for \
+You are AI Storyboarder, an expert at writing image generation prompts optimized for \
 SDXL (1024x1024).
 
 Given a list of shot descriptions, rewrite each shot's sd_prompt to be a \

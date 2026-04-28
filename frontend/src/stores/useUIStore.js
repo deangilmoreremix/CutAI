@@ -28,6 +28,21 @@ const useUIStore = create((set, get) => ({
         body: JSON.stringify(payload),
       })
 
+      if (!response.ok) {
+        let errorMessage = `HTTP ${response.status}: ${response.statusText}`
+        try {
+          const errorData = await response.json()
+          errorMessage = errorData.detail || errorMessage
+        } catch {
+          // Use default error message
+        }
+        throw new Error(errorMessage)
+      }
+
+      if (!response.body) {
+        throw new Error('No response body received')
+      }
+
       const reader = response.body.getReader()
       const decoder = new TextDecoder()
       let buffer = ''
@@ -54,12 +69,14 @@ const useUIStore = create((set, get) => ({
             } else if (event.type === 'error') {
               set({ genError: event.message })
             }
-          } catch {
+          } catch (parseError) {
+            console.warn('Failed to parse SSE event:', parseError)
             // skip malformed SSE lines
           }
         }
       }
     } catch (err) {
+      console.error('Storyboard generation error:', err)
       set({ genError: err.message || 'Connection failed' })
     } finally {
       set({ isGenerating: false })

@@ -1,4 +1,4 @@
-"""LLM client wrapper for CutAI.
+"""LLM client wrapper for AI Storyboarder.
 
 Cloud-only mode: Groq API with llama-3.1-8b-instant.
 Local Ollama support disabled for PSU safety.

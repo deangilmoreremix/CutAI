@@ -14,11 +14,11 @@ HOST = "0.0.0.0"
 PORT = int(os.getenv("PORT", "8000"))
 
 # Database
-DATABASE_URL = os.getenv("DATABASE_URL", "sqlite+aiosqlite:///./cutai.db")
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite+aiosqlite:///./ai_storyboarder.db")
 
 # Provider switches
-LLM_PROVIDER = os.getenv("LLM_PROVIDER", "groq")          # "groq" only — local disabled for PSU safety
-IMAGE_PROVIDER = os.getenv("IMAGE_PROVIDER", "replicate") # "replicate" only — local disabled for PSU safety
+LLM_PROVIDER = os.getenv("LLM_PROVIDER", "groq")          # "groq" for production, "local" for Ollama
+IMAGE_PROVIDER = os.getenv("IMAGE_PROVIDER", "replicate") # "replicate" for production, "local" for SD 1.5
 
 # Ollama / LLM (local)
 OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
@@ -52,7 +52,7 @@ GENERATED_FRAMES_DIR = "generated/frames"
 _extra_origins = os.getenv("CORS_ORIGINS", "")
 ALLOWED_ORIGINS = [
     "http://localhost:5173",
-    "https://cut-ai-nbx8.vercel.app",
+    "https://ai-storyboarder.vercel.app",
 ]
 if _extra_origins:
     ALLOWED_ORIGINS.extend(

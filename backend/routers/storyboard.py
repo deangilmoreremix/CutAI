@@ -4,19 +4,37 @@ Pipeline order:
 1. Load LLM → generate/parse script → analyze scenes → unload LLM
 2. Save all structured data to database
 3. Return complete text-based storyboard (no image generation)
+AI Storyboarder implementation.
 """
 
 import asyncio
 import json
+import logging
 import os
+import time
 import traceback
+from collections import defaultdict
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import StreamingResponse, Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 from fpdf import FPDF
+
+logger = logging.getLogger(__name__)
+
+# Simple in-memory rate limiting (for production, use Redis)
+_rate_limits = defaultdict(list)
+
+def check_rate_limit(client_ip: str, max_requests: int = 5, window_seconds: int = 300) -> bool:
+    """Check if client has exceeded rate limit (5 requests per 5 minutes)."""
+    now = time.time()
+    _rate_limits[client_ip] = [t for t in _rate_limits[client_ip] if now - t < window_seconds]
+    if len(_rate_limits[client_ip]) >= max_requests:
+        return False
+    _rate_limits[client_ip].append(now)
+    return True
 
 from models.database import async_session, get_session
 from models.db_models import Project, Script as ScriptDB, Scene as SceneDB, Shot as ShotDB
@@ -34,12 +52,33 @@ def _sse(data: dict) -> str:
 
 
 @router.post("/generate")
-async def generate_storyboard(request: StoryboardGenerateRequest):
+async def generate_storyboard(request: StoryboardGenerateRequest, req: Request):
     """Generate a full storyboard from script text or genre+premise.
 
     Returns a Server-Sent Events stream with real-time progress updates.
     Final event (type=complete) contains the project data.
     """
+    # Rate limiting
+    client_ip = req.client.host if req.client else "unknown"
+    if not check_rate_limit(client_ip):
+        raise HTTPException(
+            status_code=429,
+            detail="Rate limit exceeded. Please wait before making another request."
+        )
+
+    # Validate request
+    if not request.script_text and not (request.genre and request.premise):
+        raise HTTPException(
+            status_code=400,
+            detail="Either script_text or both genre and premise must be provided"
+        )
+    if request.title and len(request.title) > 255:
+        raise HTTPException(status_code=400, detail="Title too long (max 255 characters)")
+    if request.premise and len(request.premise) > 2000:
+        raise HTTPException(status_code=400, detail="Premise too long (max 2000 characters)")
+    if request.genre and len(request.genre) > 100:
+        raise HTTPException(status_code=400, detail="Genre too long (max 100 characters)")
+
     return StreamingResponse(
         _run_pipeline(request),
         media_type="text/event-stream",
@@ -56,6 +95,7 @@ async def _run_pipeline(request: StoryboardGenerateRequest):
     try:
         genre = request.genre or "drama"
         script_text = request.script_text
+        logger.info(f"Starting storyboard generation for title: {request.title}, genre: {genre}")
 
         # =================================================================
         # PHASE 1: LLM — all text generation (Qwen 2.5 7B via Ollama)
@@ -193,6 +233,7 @@ async def _run_pipeline(request: StoryboardGenerateRequest):
         # =================================================================
         # PHASE 3: Complete — text-based storyboard, no image generation
         # =================================================================
+        logger.info(f"Storyboard generation completed successfully for project {project_id}")
         yield _sse({
             "type": "complete",
             "message": "Storyboard generation complete!",
@@ -208,6 +249,7 @@ async def _run_pipeline(request: StoryboardGenerateRequest):
         })
 
     except Exception as e:
+        logger.error(f"Storyboard generation failed: {e}", exc_info=True)
         yield _sse({
             "type": "error",
             "message": str(e),
@@ -325,7 +367,7 @@ async def export_storyboard_json(
     data = await _get_export_data(project_id, session)
     content = json.dumps(data, indent=2, ensure_ascii=False)
     title = data["project"]["title"].replace(" ", "_")
-    filename = f"cutai_{title}_storyboard.json"
+    filename = f"ai_storyboarder_{title}_storyboard.json"
 
     return Response(
         content=content,
@@ -353,13 +395,13 @@ class _StoryboardPDF(FPDF):
         self.set_font("Helvetica", "B", 12)
         self.set_text_color(230, 190, 80)
         self.set_xy(8, 4)
-        self.cell(0, 10, f"CutAI  |  {self.project_title}", new_x="LMARGIN", new_y="NEXT")
+        self.cell(0, 10, f"AI Storyboarder  |  {self.project_title}", new_x="LMARGIN", new_y="NEXT")
 
     def footer(self):
         self.set_y(-12)
         self.set_font("Helvetica", "I", 7)
         self.set_text_color(120, 120, 130)
-        self.cell(0, 10, f"Page {self.page_no()}  |  Generated by CutAI — AI Film Director", align="C")
+        self.cell(0, 10, f"Page {self.page_no()}  |  Generated by AI Storyboarder — AI Film Director", align="C")
 
     def _section_heading(self, text: str):
         """Amber heading on dark background."""
@@ -434,7 +476,7 @@ async def export_storyboard_pdf(
     pdf.set_font("Helvetica", "", 9)
     pdf.set_text_color(130, 130, 140)
     pdf.cell(0, 6, f"Created: {proj.get('created_at', '')[:10]}", align="C", new_x="LMARGIN", new_y="NEXT")
-    pdf.cell(0, 6, "Generated by CutAI — AI Film Director & Storyboard Engine", align="C", new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(0, 6, "Generated by AI Storyboarder — AI Film Director & Storyboard Engine", align="C", new_x="LMARGIN", new_y="NEXT")
 
     # --- Scene pages ---
     for script in data["scripts"]:
@@ -521,7 +563,7 @@ async def export_storyboard_pdf(
     # Output
     pdf_bytes = pdf.output()
     safe_title = title.replace(" ", "_")
-    filename = f"cutai_{safe_title}_storyboard.pdf"
+    filename = f"ai_storyboarder_{safe_title}_storyboard.pdf"
 
     return Response(
         content=bytes(pdf_bytes),

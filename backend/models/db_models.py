@@ -1,4 +1,4 @@
-"""SQLAlchemy ORM models for CutAI."""
+"""SQLAlchemy ORM models for AI Storyboarder."""
 
 from datetime import datetime, timezone
 from sqlalchemy import Integer, String, Float, Text, DateTime, ForeignKey, JSON
