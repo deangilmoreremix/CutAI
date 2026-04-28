@@ -1,0 +1,5 @@
+# Netlify redirects for SPA
+/*    /index.html   200
+
+# API routes redirect to Supabase functions
+/api/*  https://your-project-id.supabase.co/functions/v1/:splat  200

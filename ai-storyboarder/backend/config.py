@@ -14,7 +14,11 @@ HOST = "0.0.0.0"
 PORT = int(os.getenv("PORT", "8000"))
 
 # Database
+# Database - supports SQLite (dev) and PostgreSQL (production)
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite+aiosqlite:///./ai_storyboarder.db")
+
+# For Supabase PostgreSQL, use a connection string like:
+# postgresql+asyncpg://postgres:password@db.your-project-id.supabase.co:5432/postgres
 
 # Provider switches
 LLM_PROVIDER = os.getenv("LLM_PROVIDER", "groq")          # "groq" for production, "local" for Ollama

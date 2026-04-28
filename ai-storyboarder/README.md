@@ -57,6 +57,28 @@ npm run build
 npm start
 ```
 
+## 🚀 Deployment
+
+### Netlify (Frontend) + Railway/Supabase (Backend)
+
+1. **Frontend**: Deploy to Netlify using the `netlify.toml` configuration
+2. **Backend**: Deploy to Railway, Fly.io, or use Supabase Edge Functions
+3. **Database**: Use Supabase PostgreSQL or keep SQLite for simple deployments
+
+### Environment Variables (Production)
+
+```bash
+# Database (Supabase PostgreSQL)
+DATABASE_URL=postgresql+asyncpg://postgres:password@db.your-project-id.supabase.co:5432/postgres
+
+# API Keys
+GROQ_API_KEY=your_groq_api_key
+REPLICATE_API_TOKEN=your_replicate_token
+
+# CORS Origins (add your Netlify domain)
+CORS_ORIGINS=https://your-netlify-site.netlify.app
+```
+
 ## 📁 Application Structure
 
 ```
@@ -72,8 +94,8 @@ ai-storyboarder/
 │   ├── dist/            # Built application
 │   └── package.json     # Dependencies
 ├── package.json         # Root package.json
-├── Procfile             # Heroku deployment
-├── vercel.json          # Vercel deployment
+├── Procfile             # Backend deployment (Railway/Fly.io)
+├── netlify.toml         # Frontend deployment (Netlify)
 └── README.md           # This file
 ```
 

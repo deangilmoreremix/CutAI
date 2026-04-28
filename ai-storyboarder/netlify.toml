@@ -1,0 +1,19 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+  ignore = "git diff --quiet HEAD^ HEAD -- frontend/"
+
+[build.environment]
+  NODE_VERSION = "18"
+
+# Note: Backend should be deployed separately (Railway, Fly.io, or DigitalOcean)
+# Update the API_BASE_URL in frontend to point to your backend deployment
+# For example: https://your-backend-app.fly.dev
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-XSS-Protection = "1; mode=block"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
