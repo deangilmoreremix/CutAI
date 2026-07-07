@@ -17,8 +17,10 @@ PORT = int(os.getenv("PORT", "8000"))
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite+aiosqlite:///./cutai.db")
 
 # Provider switches
-LLM_PROVIDER = os.getenv("LLM_PROVIDER", "groq")          # "groq" only — local disabled for PSU safety
-IMAGE_PROVIDER = os.getenv("IMAGE_PROVIDER", "replicate") # "replicate" only — local disabled for PSU safety
+# LLM_PROVIDER: "openai" (Responses API), "groq" (fallback, no Responses features)
+LLM_PROVIDER = os.getenv("LLM_PROVIDER", "openai")
+# IMAGE_PROVIDER: "openai" (gpt-image-2 via Responses API), "replicate", or "placeholder"
+IMAGE_PROVIDER = os.getenv("IMAGE_PROVIDER", "openai")
 
 # Ollama / LLM (local)
 OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
@@ -26,9 +28,18 @@ LLM_MODEL = os.getenv("LLM_MODEL", "qwen2.5:3b")
 LLM_NUM_CTX = int(os.getenv("LLM_NUM_CTX", "4096"))
 LLM_TEMPERATURE = float(os.getenv("LLM_TEMPERATURE", "0.7"))
 
-# Groq (production LLM)
+# Groq (fallback LLM — no Responses API features)
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.1-8b-instant")
+
+# OpenAI (Responses API — Structured Outputs, streaming, native tools, image gen)
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
+OPENAI_LLM_MODEL = os.getenv("OPENAI_LLM_MODEL", "gpt-5.5")
+OPENAI_IMAGE_MODEL = os.getenv("OPENAI_IMAGE_MODEL", "gpt-image-2")
+# Optional persistent vector store id for the per-project "style bible" (file_search)
+OPENAI_VECTOR_STORE_ID = os.getenv("OPENAI_VECTOR_STORE_ID", "")
+# Enable the Conversations API for persistent per-project narrative continuity
+CONVERSATIONS_ENABLED = os.getenv("CONVERSATIONS_ENABLED", "true").lower() == "true"
 
 # Stable Diffusion (local)
 SD_MODEL_ID = "runwayml/stable-diffusion-v1-5"
