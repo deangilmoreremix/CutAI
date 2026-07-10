@@ -139,6 +139,37 @@ def responses_json(
 
 
 # ---------------------------------------------------------------------------
+# Free-form text - non-structured Responses calls (screenplay writing, etc.)
+# ---------------------------------------------------------------------------
+
+def responses_text(
+    instructions: str,
+    user_input: str,
+    *,
+    previous_response_id: str | None = None,
+    conversation: str | None = None,
+) -> str:
+    """Run a Responses call without Structured Outputs and return the text.
+
+    Use this for creative generation (screenplays) where forcing JSON would
+    degrade output quality.
+    """
+    client = _client_instance()
+    kwargs = dict(
+        model=OPENAI_LLM_MODEL,
+        instructions=instructions,
+        input=user_input,
+        store=True,
+    )
+    if conversation:
+        kwargs["conversation"] = conversation
+    elif previous_response_id:
+        kwargs["previous_response_id"] = previous_response_id
+    resp = client.responses.create(**kwargs)
+    return resp.output_text or ""
+
+
+# ---------------------------------------------------------------------------
 # Streaming - text deltas + partial images + tool usage
 # ---------------------------------------------------------------------------
 

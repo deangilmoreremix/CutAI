@@ -136,7 +136,7 @@ def parse_script_to_scenes(script_text: str, genre: str = "drama") -> Script:
             ),
         },
     ]
-    result = chat_with_retry(messages, retries=3)
+    result = chat_with_retry(messages, retries=3, model=Script)
     script = Script(**result)
     _fill_missing_defaults(script)
     return script

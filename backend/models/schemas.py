@@ -41,6 +41,7 @@ class Scene(BaseModel):
     mood: MoodScore | None = None
     soundtrack: SoundtrackVibe | None = None
     frame_image_path: str | None = None
+    video_url: str | None = None
 
 
 class Script(BaseModel):
@@ -161,6 +162,7 @@ class SceneResponse(BaseModel):
     mood: MoodScore | None = None
     soundtrack: SoundtrackVibe | None = None
     frame_image_path: str | None
+    video_url: str | None = None
     shots: list[ShotResponse] = []
 
     class Config:

@@ -7,6 +7,15 @@ All outputs are validated against Pydantic schemas before returning.
 from config import IMAGE_PROVIDER
 from models.schemas import Shot, MoodScore, SoundtrackVibe
 from services.llm_client import chat_with_retry
+from pydantic import BaseModel
+
+
+class ShotList(BaseModel):
+    shots: list[Shot]
+
+
+class PromptList(BaseModel):
+    prompts: list[str]
 
 
 # ---------------------------------------------------------------------------
@@ -144,10 +153,8 @@ def analyze_shots(
             ),
         },
     ]
-    result = chat_with_retry(messages, retries=3)
-    raw_shots = result.get("shots", result if isinstance(result, list) else [result])
-    if isinstance(raw_shots, dict):
-        raw_shots = [raw_shots]
+    result = chat_with_retry(messages, retries=3, model=ShotList)
+    raw_shots = result.get("shots", [])
     return [Shot(**s) for s in raw_shots]
 
 
@@ -169,7 +176,7 @@ def score_mood(
             ),
         },
     ]
-    result = chat_with_retry(messages, retries=3)
+    result = chat_with_retry(messages, retries=3, model=MoodScore)
     return MoodScore(**result)
 
 
@@ -194,7 +201,7 @@ def suggest_soundtrack(
             ),
         },
     ]
-    result = chat_with_retry(messages, retries=3)
+    result = chat_with_retry(messages, retries=3, model=SoundtrackVibe)
     return SoundtrackVibe(**result)
 
 
@@ -229,7 +236,7 @@ def generate_sd_prompts(shots: list[Shot]) -> list[Shot]:
             ),
         },
     ]
-    result = chat_with_retry(messages, retries=3)
+    result = chat_with_retry(messages, retries=3, model=PromptList)
     prompts = result.get("prompts", [])
 
     # Rebuild shots with optimized prompts, falling back to originals

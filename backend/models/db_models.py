@@ -74,6 +74,7 @@ class Scene(Base):
     soundtrack_energy: Mapped[float] = mapped_column(Float, default=0.0)
 
     frame_image_path: Mapped[str] = mapped_column(String(500), nullable=True)
+    video_url: Mapped[str] = mapped_column(String(500), nullable=True)
 
     script: Mapped["Script"] = relationship(back_populates="scenes")
     shots: Mapped[list["Shot"]] = relationship(

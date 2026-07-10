@@ -1,11 +1,32 @@
-"""SQLAlchemy async engine and session for SQLite via aiosqlite."""
+"""SQLAlchemy async engine and session.
+
+Uses Supabase Postgres in production (postgresql+asyncpg://...) and falls back
+to local SQLite for offline development. Tables are created via
+``Base.metadata.create_all`` on startup (Supabase permits DDL over the
+connection); for team/production workflows run ``supabase-migrations.sql``
+through the Supabase SQL editor instead.
+"""
 
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
 from sqlalchemy.orm import DeclarativeBase
 
 from config import DATABASE_URL
 
-engine = create_async_engine(DATABASE_URL, echo=False)
+
+def _make_url(url: str) -> str:
+    """Normalize a Supabase Postgres URL for the async driver.
+
+    Supabase dashboards hand out ``postgresql://...`` (sync) or a pooled
+    ``6543`` connection. SQLAlchemy needs the ``+asyncpg`` dialect suffix.
+    """
+    if url.startswith("postgresql://"):
+        return "postgresql+asyncpg://" + url[len("postgresql://"):]
+    if url.startswith("postgres://"):
+        return "postgresql+asyncpg://" + url[len("postgres://"):]
+    return url
+
+
+engine = create_async_engine(_make_url(DATABASE_URL), echo=False)
 
 async_session = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
 
