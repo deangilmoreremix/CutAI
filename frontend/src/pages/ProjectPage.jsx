@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { FileText, LayoutGrid, Clock, BarChart3 } from 'lucide-react'
 import useProjectStore from '../stores/useProjectStore'
 import useUIStore from '../stores/useUIStore'
@@ -33,6 +34,7 @@ export default function ProjectPage() {
   const setScriptMode = useUIStore((s) => s.setScriptMode)
   const setScriptText = useUIStore((s) => s.setScriptText)
   const startGeneration = useUIStore((s) => s.startGeneration)
+  const fetchProject = useProjectStore((s) => s.fetchProject)
 
   function handleAIGenerate({ genre, premise, numScenes }) {
     startGeneration({
@@ -40,6 +42,7 @@ export default function ProjectPage() {
       premise,
       num_scenes: numScenes,
       title: currentProject?.title || 'Untitled Project',
+      project_id: currentProject?.id ?? null,
     })
   }
 
@@ -48,8 +51,18 @@ export default function ProjectPage() {
     startGeneration({
       script_text: scriptText.trim(),
       title: currentProject?.title || 'Untitled Project',
+      project_id: currentProject?.id ?? null,
     })
   }
+
+  // After generation completes, refresh the project + storyboard store so the
+  // new scenes appear without manually navigating away.
+  useEffect(() => {
+    if (genResult?.project_id) {
+      fetchProject(genResult.project_id)
+      useStoryboardStore.getState().loadFromProject(genResult.project_id)
+    }
+  }, [genResult, fetchProject])
 
   const tab = TABS[activeTab] || TABS.script
   const Icon = tab.icon
@@ -60,7 +73,7 @@ export default function ProjectPage() {
       <div className="px-6 pt-5 pb-4 border-b border-surface-700/50">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <Icon className="w-4.5 h-4.5 text-accent-500" />
+            <Icon className="w-[18px] h-[18px] text-accent-500" />
             <h2 className="text-base font-semibold text-zinc-200">
               {tab.label}
             </h2>

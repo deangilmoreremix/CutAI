@@ -30,7 +30,7 @@ export default function Sidebar() {
         className="w-9 h-9 rounded-lg flex items-center justify-center text-surface-400 hover:text-zinc-200 hover:bg-surface-700 transition-all mb-4"
         title="Projects"
       >
-        <Home className="w-4.5 h-4.5" />
+        <Home className="w-[18px] h-[18px]" />
       </button>
 
       {/* Divider */}
@@ -58,7 +58,7 @@ export default function Sidebar() {
                 }
               `}
             >
-              <Icon className="w-4.5 h-4.5" />
+              <Icon className="w-[18px] h-[18px]" />
 
               {/* Active indicator — film perforation style */}
               {isActive && (

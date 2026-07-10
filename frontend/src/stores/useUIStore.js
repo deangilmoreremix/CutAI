@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { API_URL } from '../utils/constants'
 
-const useUIStore = create((set, get) => ({
+const useUIStore = create((set) => ({
   // Sidebar / navigation
   activeTab: 'script',
   setActiveTab: (tab) => set({ activeTab: tab }),

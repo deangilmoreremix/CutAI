@@ -17,7 +17,7 @@ function ProjectShell() {
   useEffect(() => {
     setActiveTab('script')
     fetchProject(id)
-  }, [id])
+  }, [id, fetchProject, setActiveTab])
 
   return (
     <div className="h-screen flex flex-col">
@@ -37,7 +37,7 @@ function HomeShell() {
 
   useEffect(() => {
     clearCurrentProject()
-  }, [])
+  }, [clearCurrentProject])
 
   return (
     <div className="h-screen flex flex-col">

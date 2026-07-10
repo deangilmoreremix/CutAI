@@ -207,9 +207,22 @@ async def regenerate_scene(
     try:
         # Phase 1: LLM analysis
         await vram_manager.load_llm()
-        new_shots = await asyncio.to_thread(analyze_shots, scene_data)
-        new_mood = await asyncio.to_thread(score_mood, scene_data)
-        new_soundtrack = await asyncio.to_thread(suggest_soundtrack, scene_data, new_mood)
+        new_shots = await asyncio.to_thread(
+            analyze_shots,
+            scene_data.description,
+            scene_data.location,
+            scene_data.time_of_day,
+            scene_data.characters,
+        )
+        new_mood = await asyncio.to_thread(
+            score_mood,
+            scene_data.description,
+            scene_data.location,
+            scene_data.time_of_day,
+        )
+        new_soundtrack = await asyncio.to_thread(
+            suggest_soundtrack, scene_data.description, new_mood
+        )
         scene_data_with_shots = scene_data.model_copy(update={"shots": new_shots})
         refined_shots = await asyncio.to_thread(generate_sd_prompts, scene_data_with_shots.shots)
         await vram_manager.unload_llm()

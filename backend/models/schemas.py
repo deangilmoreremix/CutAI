@@ -10,24 +10,24 @@ class Shot(BaseModel):
     camera_movement: str    # "static", "pan-left", "pan-right", "tilt-up", "tilt-down", "dolly-in", "dolly-out", "crane"
     description: str
     dialogue: str | None = None
-    duration_seconds: int
-    sd_prompt: str
+    duration_seconds: int = 5
+    sd_prompt: str = ""
 
 
 class MoodScore(BaseModel):
-    tension: float          # 0.0 - 1.0
-    emotion: float          # 0.0 (sad) - 1.0 (joyful)
-    energy: float           # 0.0 (calm) - 1.0 (intense)
-    darkness: float         # 0.0 (light) - 1.0 (dark)
-    overall_mood: str       # "melancholic", "thrilling", "romantic", "eerie", "triumphant", etc.
+    tension: float = 0.5          # 0.0 - 1.0
+    emotion: float = 0.5          # 0.0 (sad) - 1.0 (joyful)
+    energy: float = 0.5           # 0.0 (calm) - 1.0 (intense)
+    darkness: float = 0.5         # 0.0 (light) - 1.0 (dark)
+    overall_mood: str = "neutral" # "melancholic", "thrilling", "romantic", "eerie", "triumphant", etc.
 
 
 class SoundtrackVibe(BaseModel):
-    genre: str              # "ambient electronic", "orchestral", "lo-fi", "jazz", "synthwave", etc.
-    tempo: str              # "slow", "moderate", "fast"
-    instruments: list[str]  # ["piano", "strings", "synth pad", "drums"]
-    reference_track: str    # "Similar to: Hans Zimmer - Time"
-    energy_level: float     # 0.0 - 1.0
+    genre: str = "ambient"              # "ambient electronic", "orchestral", "lo-fi", "jazz", "synthwave", etc.
+    tempo: str = "moderate"            # "slow", "moderate", "fast"
+    instruments: list[str] = []        # ["piano", "strings", "synth pad", "drums"]
+    reference_track: str = ""          # "Similar to: Hans Zimmer - Time"
+    energy_level: float = 0.5          # 0.0 - 1.0
 
 
 class Scene(BaseModel):
@@ -36,19 +36,19 @@ class Scene(BaseModel):
     location: str           # "INT. COFFEE SHOP - NIGHT"
     time_of_day: str        # "dawn", "morning", "afternoon", "evening", "night"
     description: str
-    characters: list[str]
-    shots: list[Shot]
+    characters: list[str] = []
+    shots: list[Shot] = []
     mood: MoodScore | None = None
     soundtrack: SoundtrackVibe | None = None
     frame_image_path: str | None = None
 
 
 class Script(BaseModel):
-    title: str
-    genre: str
-    logline: str
-    scenes: list[Scene]
-    total_duration_seconds: int
+    title: str = "Untitled Script"
+    genre: str = "drama"
+    logline: str = ""
+    scenes: list[Scene] = []
+    total_duration_seconds: int = 0
 
 
 # --- Request / Response helpers ---
@@ -92,6 +92,7 @@ class StoryboardGenerateRequest(BaseModel):
     premise: str | None = None
     num_scenes: int = 5
     title: str = "Untitled Project"
+    project_id: int | None = None
 
 
 class ScriptUpdate(BaseModel):

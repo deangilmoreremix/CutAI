@@ -116,12 +116,6 @@ export default function ShotPanel({ scene, onClose }) {
   const regenerating = useStoryboardStore((s) => s.regenerating)
   const isRegenerating = regenerating === scene.id
 
-  // Update local description state when scene changes
-  useEffect(() => {
-    setDescText(scene.description || '')
-    setEditingDesc(false)
-  }, [scene.id])
-
   // Close on click outside
   useEffect(() => {
     function handleClick(e) {

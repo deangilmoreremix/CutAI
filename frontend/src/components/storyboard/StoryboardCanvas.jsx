@@ -60,7 +60,7 @@ export default function StoryboardCanvas() {
 
   useEffect(() => {
     if (projectId) loadFromProject(projectId)
-  }, [projectId])
+  }, [projectId, loadFromProject])
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
@@ -185,6 +185,7 @@ export default function StoryboardCanvas() {
       <AnimatePresence>
         {selectedScene && (
           <ShotPanel
+            key={selectedScene.id}
             scene={selectedScene}
             onClose={() => selectScene(null)}
           />

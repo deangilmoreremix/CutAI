@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import api from '../services/api'
 
-const useProjectStore = create((set, get) => ({
+const useProjectStore = create((set) => ({
   projects: [],
   currentProject: null,
   loading: false,

@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import api from '../services/api'
 
-const useStoryboardStore = create((set, get) => ({
+const useStoryboardStore = create((set) => ({
   scenes: [],
   selectedSceneId: null,
   loading: false,

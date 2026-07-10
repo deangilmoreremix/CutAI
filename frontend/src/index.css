@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@plugin "tailwindcss-animate";
 
 /* ============================================================
    CutAI Design System — Dark Film-Editor Aesthetic

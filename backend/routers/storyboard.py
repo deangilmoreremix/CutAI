@@ -9,7 +9,6 @@ Pipeline order:
 import asyncio
 import json
 import os
-import traceback
 
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse, Response
@@ -122,7 +121,7 @@ async def _run_pipeline(request: StoryboardGenerateRequest):
         # =================================================================
         # PHASE 2: Save structured data to database
         # =================================================================
-        # Capture IDs in local vars so they survive after session closes.
+        # Capture IDs in local vars so they survive after session closed.
         project_id = None
         script_id = None
         # [(scene_db_id, [(sd_prompt, shot_number), ...]), ...]
@@ -130,8 +129,29 @@ async def _run_pipeline(request: StoryboardGenerateRequest):
 
         async with async_session() as session:
             async with session.begin():
-                project = Project(title=request.title, genre=genre)
-                session.add(project)
+                # Reuse the provided project if it exists, otherwise create one.
+                project = None
+                if request.project_id is not None:
+                    result = await session.execute(
+                        select(Project).where(Project.id == request.project_id)
+                    )
+                    project = result.scalar_one_or_none()
+                    if project is not None:
+                        # Replace any existing storyboard content for a clean regen.
+                        # Delete via ORM so cascades remove scenes + shots too.
+                        existing = await session.execute(
+                            select(ScriptDB).where(ScriptDB.project_id == project.id)
+                        )
+                        for old_script in existing.scalars().all():
+                            await session.delete(old_script)
+                        await session.flush()
+
+                if project is None:
+                    project = Project(title=request.title, genre=genre)
+                    session.add(project)
+                else:
+                    project.genre = genre
+                    project.title = request.title
                 await session.flush()
                 project_id = project.id
 
@@ -204,14 +224,15 @@ async def _run_pipeline(request: StoryboardGenerateRequest):
                 "genre": parsed.genre,
                 "logline": parsed.logline,
                 "num_scenes": num_scenes,
+                "total_frames": sum(len(scene.shots) for scene in parsed.scenes),
+                "total_duration_seconds": parsed.total_duration_seconds,
             },
         })
 
     except Exception as e:
         yield _sse({
             "type": "error",
-            "message": str(e),
-            "detail": traceback.format_exc(),
+            "message": f"Generation failed: {str(e)}",
         })
         # Ensure VRAM cleanup on error — never leave models loaded
         try:

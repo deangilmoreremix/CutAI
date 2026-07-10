@@ -27,7 +27,7 @@ export default function HomePage() {
 
   useEffect(() => {
     fetchProjects()
-  }, [])
+  }, [fetchProjects])
 
   async function handleCreate(e) {
     e.preventDefault()

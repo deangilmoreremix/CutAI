@@ -75,31 +75,32 @@ Create, list, duplicate, and delete projects from a gallery home page.
 
 ---
 
-## Dual LLM Architecture
+## LLM Architecture
 
-CutAI supports **two modes** for LLM-powered generation, switchable via a single environment variable:
+CutAI uses a **cloud API** for all LLM-powered generation:
 
-### :cloud: Cloud Mode — Groq API
+### :cloud: Cloud Mode — Groq API (current default)
 - **Model:** `llama-3.1-8b-instant`
 - **Speed:** Ultra-fast inference (~300 tokens/sec)
-- **Requirements:** Just a free Groq API key — no GPU needed, runs on any machine
+- **Requirements:** A free Groq API key — no GPU needed, runs on any machine
 - **Best for:** Deployment, low-spec machines, quick iteration
 
-### :computer: Local Mode — Ollama
-- **Model:** `qwen2.5:3b` (or `qwen2.5:7b` for higher quality)
-- **Speed:** Moderate (depends on GPU)
-- **Requirements:** NVIDIA GPU with 4–6 GB VRAM, Ollama installed
-- **Best for:** Fully offline use, zero API costs, unlimited generation, privacy
+> **Note:** Local Ollama + Stable Diffusion support described in earlier builds has been
+> **disabled** (the dev machine's PSU can't safely handle the GPU load). The app runs
+> end-to-end with Groq (LLM) only. The storyboard is text/panel-based — image generation
+> is intentionally omitted in this build.
 
-Switch between them with one env var:
+Switch the provider with one env var (cloud-only):
 ```bash
-LLM_PROVIDER=groq    # Cloud mode (default)
-LLM_PROVIDER=local   # Local mode via Ollama
+LLM_PROVIDER=groq       # Cloud mode (default, fully supported)
+# LLM_PROVIDER=local    # Disabled — local Ollama is not available in this build
+IMAGE_PROVIDER=replicate  # Replicate API (cloud)
+# IMAGE_PROVIDER=local    # Disabled — local SD is not available in this build
 ```
 
-CutAI also supports **local Stable Diffusion 1.5** for AI-generated storyboard frame images when a capable GPU is available:
+CutAI also supports **Replicate SDXL** for AI-generated storyboard frame images when a
+Replicate token is configured:
 ```bash
-IMAGE_PROVIDER=local      # Local SD 1.5 (requires NVIDIA GPU, 6GB+ VRAM)
 IMAGE_PROVIDER=replicate  # Replicate API (cloud)
 ```
 
@@ -187,7 +188,15 @@ Open [http://localhost:5173](http://localhost:5173) and start creating.
 
 ---
 
-## Local LLM Setup (Optional)
+## Local LLM Setup (Disabled)
+
+> **Disabled in this build.** Local Ollama + Stable Diffusion support was turned off for
+> PSU safety on the dev machine. The app runs fully on the Groq cloud API. The steps below
+> are retained for reference only and will not work until local support is re-enabled in
+> `backend/services/llm_client.py` and `backend/services/image_generator.py`.
+
+<details>
+<summary>Reference only — local Ollama setup</summary>
 
 For fully offline generation with no API costs:
 
@@ -215,6 +224,8 @@ ollama ps        # Check loaded models
 ollama list      # Check installed models
 ```
 
+</details>
+
 ---
 
 ## Hardware Requirements
@@ -222,10 +233,8 @@ ollama list      # Check installed models
 | Mode | GPU | RAM | Notes |
 |------|-----|-----|-------|
 | **Cloud (Groq)** | None required | 4 GB+ | Works on any machine — laptop, desktop, even a Raspberry Pi |
-| **Local LLM (Ollama)** | NVIDIA RTX 3050+ (4–6 GB VRAM) | 8 GB+ | Qwen 2.5 3B uses ~2 GB VRAM, 7B uses ~4.5 GB |
-| **Local LLM + SD 1.5** | NVIDIA RTX 3050+ (6 GB VRAM) | 8 GB+ | Sequential pipeline — LLM and SD never run simultaneously |
 
-> **Note:** On 8 GB RAM systems, Ollama context window is limited to `num_ctx=4096` to prevent memory pressure. Close unnecessary applications during local generation.
+> **Note:** This build is cloud-only. The earlier local Ollama/SD pipeline is disabled.
 
 ---
 
@@ -240,8 +249,7 @@ ollama list      # Check installed models
 | **Backend** | FastAPI, Python 3.13, Pydantic v2 |
 | **Database** | SQLite + SQLAlchemy (async via aiosqlite) |
 | **Cloud LLM** | Groq API (llama-3.1-8b-instant) |
-| **Local LLM** | Ollama (qwen2.5:3b / qwen2.5:7b) |
-| **Image Gen** | Stable Diffusion 1.5 (local) / Replicate SDXL (cloud) |
+| **Image Gen** | Replicate SDXL (cloud, optional) |
 | **PDF Export** | fpdf2 |
 | **Icons** | Lucide React |
 
